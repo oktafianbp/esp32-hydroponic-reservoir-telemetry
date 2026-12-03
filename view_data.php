@@ -6,104 +6,72 @@ if (!isset($_SESSION['username'])) {
     exit();
 }
 
-// Konfigurasi koneksi database
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "sensor_data";
+$servername = getenv('DB_HOST') ?: '127.0.0.1';
+$dbUser = getenv('DB_USER') ?: 'root';
+$dbPass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+$dbname = getenv('DB_NAME') ?: 'sensor_data';
 
-// Membuat koneksi
-$conn = new mysqli($servername, $username, $password, $dbname);
-
-// Memeriksa koneksi
+$conn = new mysqli($servername, $dbUser, $dbPass, $dbname);
 if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+    die("Database connection failed.");
 }
 
-// Mengambil data dari tabel
-$sql = "SELECT * FROM data ORDER BY timestamp DESC";
-$result = $conn->query($sql);
+$limit = 100;
+$stmt = $conn->prepare(
+    "SELECT id, temperature, humidity, distance, led1_status, led2_status, status_air, timestamp FROM data ORDER BY timestamp DESC LIMIT ?"
+);
+$stmt->bind_param("i", $limit);
+$stmt->execute();
+$result = $stmt->get_result();
 ?>
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Data Sensor</title>
+    <meta charset="UTF-8">
+    <title>Hydroponic Telemetry Dashboard</title>
+    <meta http-equiv="refresh" content="2">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            background-color: #f4f4f9;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 25px 0;
-            font-size: 18px;
-            text-align: left;
-        }
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-        }
-        th {
-            background-color: #009879;
-            color: white;
-        }
-        tr:nth-of-type(even) {
-            background-color: #f3f3f3;
-        }
-        tr:hover {
-            background-color: #f1f1f1;
-        }
-        .container {
-            width: 80%;
-            margin: 0 auto;
-        }
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-        .logout {
-            text-align: right;
-            margin-bottom: 20px;
-        }
-        .logout a {
-            text-decoration: none;
-            color: #009879;
-            font-weight: bold;
-        }
-        .led-status {
-            font-weight: bold;
-        }
+        body { font-family: Arial, sans-serif; margin: 36px; background-color: #FAF8F5; color: #18181B; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; text-align: left; background: #FFFFFF; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #D4D4D8; }
+        th { background-color: #18181B; color: #FFFFFF; }
+        tr:nth-of-type(even) { background-color: #F3EFE6; }
+        .container { max-width: 960px; margin: 0 auto; }
+        .logout { text-align: right; margin-bottom: 16px; }
+        .logout a { text-decoration: none; color: #9A3412; font-weight: bold; }
     </style>
 </head>
-    <meta http-equiv="refresh" content="2">
 <body>
     <div class="container">
         <div class="logout">
             <a href="logout.php">Logout</a>
         </div>
-        <h1>Data Sensor</h1>
+        <h1>Hydroponic Reservoir &amp; Microclimate Log</h1>
+        <?php if ($result && $result->num_rows > 0): ?>
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Temperature (C)</th><th>Humidity (%)</th><th>Distance (cm)</th><th>Safe LED</th><th>Alert LED</th><th>Water Status</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody>
+                <?php while ($row = $result->fetch_assoc()): ?>
+                    <tr>
+                        <td><?php echo htmlspecialchars((string)$row["id"], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars((string)$row["temperature"], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars((string)$row["humidity"], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars((string)$row["distance"], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo $row["led1_status"] ? "ON" : "OFF"; ?></td>
+                        <td><?php echo $row["led2_status"] ? "ON" : "OFF"; ?></td>
+                        <td><?php echo htmlspecialchars((string)$row["status_air"], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars((string)$row["timestamp"], ENT_QUOTES, 'UTF-8'); ?></td>
+                    </tr>
+                <?php endwhile; ?>
+                </tbody>
+            </table>
+        <?php else: ?>
+            <p>No telemetry rows recorded yet.</p>
+        <?php endif; ?>
         <?php
-        if ($result->num_rows > 0) {
-            echo "<table><tr><th>ID</th><th>Temperature (°C)</th><th>Humidity (%)</th><th>Distance (cm)</th><th>LED Hijau</th><th>LED Merah</th><th>Status Air</th><th>Timestamp</th></tr>";
-            while($row = $result->fetch_assoc()) {
-                echo "<tr>";
-                echo "<td>" . $row["id"] . "</td>";
-                echo "<td>" . $row["temperature"] . "</td>";
-                echo "<td>" . $row["humidity"] . "</td>";
-                echo "<td>" . $row["distance"] . "</td>";
-                echo "<td class='" . ($row["led1_status"] ? "led-on" : "led-off") . "'>" . ($row["led1_status"] ? "ON" : "OFF") . "</td>";
-                echo "<td class='" . ($row["led2_status"] ? "led-on" : "led-off") . "'>" . ($row["led2_status"] ? "ON" : "OFF") . "</td>";
-                echo "<td>" . $row["status_air"] . "</td>";
-                echo "<td>" . $row["timestamp"] . "</td>";
-                echo "</tr>";
-            }
-            echo "</table>";
-        } else {
-            echo "<p>No data found</p>";
-        }
+        $stmt->close();
         $conn->close();
         ?>
     </div>

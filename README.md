@@ -1,47 +1,26 @@
 # ESP32 Hydroponic Climate & Ultrasonic Reservoir Telemetry System
 
-End-to-end embedded sensing and web telemetry stack combining an **ESP32** field controller (`DHT22` microclimate sensor + `HC-SR04` ultrasonic reservoir depth gauge + hardware low-water safety interlock) with an authenticated **PHP & MySQL** monitoring dashboard.
+[![Hydroponic PHP Security & Firmware CI](https://github.com/oktafianbp/esp32-hydroponic-reservoir-telemetry/actions/workflows/ci.yml/badge.svg)](https://github.com/oktafianbp/esp32-hydroponic-reservoir-telemetry/actions/workflows/ci.yml)
+[![Interactive Portfolio](https://img.shields.io/badge/Portfolio_Case_Study-oktafianbp.github.io-9A3412)](https://oktafianbp.github.io/#work-embedded)
 
-## System Architecture
+End-to-end embedded sensing and web telemetry stack combining an **ESP32** controller (`DHT22` microclimate + `HC-SR04` ultrasonic depth gauge + `<= 20 cm` hardware low-water safety interlock) with a session-authenticated **PHP / MySQL** dashboard hardened with parameterized prepared statements, XSS output escaping, and environment-injected DB configuration.
 
-```text
-[DHT22 Temp/Humidity] --->
-[HC-SR04 Water Level] ---> [ESP32 Wi-Fi Controller] ---> (HTTP POST JSON/Form) ---> [post_data.php]
-[Low-Water Interlock] <---       |                                                         |
-                         [Local Pump/Alarm Guard]                                    [MySQL DB]
-                                                                                           |
-                                                                    [login.php -> view_data.php Dashboard]
-```
+* **Live Hardware Demonstration:** [Watch Prototype Demo (YouTube)](https://youtu.be/wnlTxblHokY) · [System Walkthrough (YouTube)](https://youtu.be/6qaqLRQbFCo)
+
+![ESP32 Hydroponic Telemetry Architecture](docs/system_architecture.svg)
 
 ## Key Engineering Features
 
-- **Reservoir Protection Interlock:** Continuously calculates remaining nutrient tank depth via `HC-SR04` ultrasonic time-of-flight and triggers a low-level alert/cutoff state to prevent submersible pump dry-run damage.
-- **Microclimate Acquisition:** Samples greenhouse ambient temperature and relative humidity using `DHT22` (`+-0.5 C`, `+-2% RH`).
-- **Authenticated Web Portal:** Session-guarded PHP/MySQL dashboard (`login.php`, `logout.php`, `view_data.php`) storing timestamped telemetry logs ingested via `post_data.php`.
+* **Reservoir Protection Interlock:** Evaluates `HC-SR04` ultrasonic time-of-flight (`distance = duration * 0.034 / 2`) every `2 s` and switches status indicators when tank depth drops below safe threshold (`distance >= 20 cm` triggers refill alert).
+* **Microclimate Acquisition:** Samples greenhouse ambient temperature and relative humidity via `DHT22` on `GPIO 15`.
+* **Security-Hardened PHP Endpoints:** Environment-based DB configuration (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`), `FILTER_VALIDATE_FLOAT` ingestion checks, MySQLi prepared statements across all endpoints (`login.php`, `post_data.php`, `view_data.php`), and `htmlspecialchars()` output escaping.
 
-## Repository Layout
+## Deployment & CI Verification
 
-```text
-esp32-hydroponic-reservoir-telemetry/
-├── hydroponic-iot-monitor.ino     # ESP32 sensor acquisition, interlock logic & HTTP uplink
-├── post_data.php                  # Telemetry ingestion endpoint
-├── view_data.php                  # Authenticated telemetry dashboard
-├── login.php                      # Session authentication entry
-├── logout.php                     # Session termination handler
-├── .gitignore
-├── LICENSE
-└── README.md
-```
-
-## Deployment & Configuration
-
-1. **Database & Backend:** Provision a MySQL table for telemetry records and update database credentials in your local PHP environment (use environment variables; never commit production credentials).
-2. **Firmware:** Open `hydroponic-iot-monitor.ino`, configure local Wi-Fi SSID/password and the host URL pointing to `post_data.php`, and flash to the ESP32.
-3. **Verification:** Confirm HTTP `200 OK` ingestion responses on the ESP32 serial console and verify live sensor updates in `view_data.php`.
+1. Copy `.env.example` values into web-server environment variables (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`).
+2. Provision MySQL tables (`users`, `data`) and flash `hydroponic-iot-monitor.ino` with local Wi-Fi credentials.
+3. CI automatically runs `php -l` syntax checks and security/threshold tests on every commit.
 
 ## Author & Portfolio
 
-- **Author:** Oktafian Bayu Prakosa, S.T. (Electrical & Industrial Automation Engineer)
-- **Interactive Portfolio:** https://bit.ly/oktafianbp-portfolio
-- **LinkedIn:** https://www.linkedin.com/in/oktafianbp/
-- **GitHub:** https://github.com/oktafianbp
+* **Oktafian Bayu Prakosa, S.T.** ([Live Portfolio](https://oktafianbp.github.io/#work-embedded) · [LinkedIn](https://www.linkedin.com/in/oktafianbp/))

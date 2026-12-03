@@ -1,0 +1,26 @@
+name: Hydroponic PHP Security & Firmware CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Lint PHP Endpoints
+        run: |
+          php -l login.php
+          php -l logout.php
+          php -l post_data.php
+          php -l view_data.php
+      - name: Run Security & Threshold Checks
+        run: python3 -m unittest discover -s tests -v
