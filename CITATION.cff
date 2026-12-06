@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "ESP32 Hydroponic Climate & Ultrasonic Reservoir Telemetry"
+message: "If you reference this engineering architecture or verification suite, please cite it as below."
+type: software
+authors:
+  - family-names: "Prakosa"
+    given-names: "Oktafian Bayu"
+    email: "ooktafian77@gmail.com"
+repository-code: "https://github.com/oktafianbp/esp32-hydroponic-reservoir-telemetry"
+date-released: "2026-12-06"
+license: "MIT"

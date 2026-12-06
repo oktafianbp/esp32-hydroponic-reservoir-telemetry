@@ -11,7 +11,7 @@
 
 End-to-end embedded sensing and web telemetry stack combining an **ESP32** controller (`DHT22` microclimate + `HC-SR04` ultrasonic depth gauge + `<= 20 cm` hardware low-water safety interlock) with a session-authenticated **PHP / MySQL** dashboard hardened with parameterized prepared statements, XSS output escaping, and environment-injected DB configuration.
 
-* **Live Hardware Demonstration:** [Watch Prototype Demo (YouTube)](https://youtu.be/wnlTxblHokY) · [System Walkthrough (YouTube)](https://youtu.be/6qaqLRQbFCo)
+* **Live Hardware Demonstration:** [Watch Prototype Demo (YouTube)](https://youtu.be/wnlTxblHokY) · [System Walkthrough (YouTube)](https://youtu.be/6qaqLRQbFCo) · [Zero-Login Colab Lab 08 Report](https://oktafianbp.github.io/labs/08-hydroponic-reservoir-telemetry/) · [Open in Google Colab](https://colab.research.google.com/github/oktafianbp/esp32-hydroponic-reservoir-telemetry/blob/main/notebooks/08_hydroponic_ultrasonic_interlock_and_climate.ipynb)
 
 ![ESP32 Hydroponic Telemetry Architecture](docs/system_architecture.svg)
 
