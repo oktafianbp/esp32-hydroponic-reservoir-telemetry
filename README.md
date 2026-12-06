@@ -48,3 +48,24 @@ flowchart LR
 * **Security & Changelog:** [SECURITY.md](SECURITY.md) | [CHANGELOG.md](CHANGELOG.md)
 * **GitLab Dual-Forge Profile:** [gitlab.com/oktafianbp](https://gitlab.com/oktafianbp) (automated push sync via `.github/workflows/mirror-gitlab.yml`)
 
+<!-- DIATAXIS_V7_START -->
+---
+
+## 1. Tutorial (Quickstart)
+
+1. Copy `.env.example` variables and provision the `users` / `data` MySQL schema.
+2. Run `python -m unittest discover -s tests -v` and `php -l` across PHP endpoints.
+## 2. How-To Guides
+
+- Configure environment credentials (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`) rather than hardcoding secrets.
+- Inspect the `<= 20 cm` ultrasonic tank interlock logic before adjusting tank geometry.
+
+## 3. Reference
+
+- [OpenAPI 3.1 Specification](docs/openapi.yaml)
+- [ADR 0001](docs/adr/0001-architecture.md)
+- PHP endpoints (`login.php`, `post_data.php`, `view_data.php`) with prepared MySQLi statements
+## 4. Explanation
+
+Separating parameter-bound SQL ingestion (`FILTER_VALIDATE_FLOAT`) from XSS-escaped operator views ensures embedded ESP32 telemetry cannot become an injection vector on shared PHP hosts.
+<!-- DIATAXIS_V7_END -->

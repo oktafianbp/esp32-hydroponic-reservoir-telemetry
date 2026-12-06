@@ -1,0 +1,36 @@
+openapi: 3.1.0
+info:
+  title: ESP32 Hydroponic Telemetry API
+  version: 1.0.0
+  description: Prepared-SQL PHP/MySQL telemetry ingestion and dashboard query endpoints with 20 cm low-water safety interlock.
+paths:
+  /login.php:
+    post:
+      summary: Authenticate dashboard operator session
+      responses:
+        "302":
+          description: Session cookie issued and redirected to dashboard
+  /post_data.php:
+    post:
+      summary: Ingest ESP32 ultrasonic distance and DHT22 temperature/humidity readings
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [api_key, distance_cm, temperature_c, humidity_pct]
+              properties:
+                api_key: { type: string }
+                distance_cm: { type: number, minimum: 2, maximum: 400 }
+                temperature_c: { type: number }
+                humidity_pct: { type: number, minimum: 0, maximum: 100 }
+      responses:
+        "200":
+          description: Reading persisted with prepared MySQLi statement
+  /view_data.php:
+    get:
+      summary: Render XSS-escaped telemetry table for authenticated session
+      responses:
+        "200":
+          description: HTML telemetry overview
