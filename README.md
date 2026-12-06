@@ -1,7 +1,13 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg">
+  <img alt="ESP32 Hydroponic Climate & Ultrasonic Reservoir Telemetry System" src="assets/header-light.svg" width="880">
+</picture>
+
 # ESP32 Hydroponic Climate & Ultrasonic Reservoir Telemetry System
 
 [![Hydroponic PHP Security & Firmware CI](https://github.com/oktafianbp/esp32-hydroponic-reservoir-telemetry/actions/workflows/ci.yml/badge.svg)](https://github.com/oktafianbp/esp32-hydroponic-reservoir-telemetry/actions/workflows/ci.yml)
-[![Interactive Portfolio](https://img.shields.io/badge/Portfolio_Case_Study-oktafianbp.github.io-9A3412)](https://oktafianbp.github.io/#work-embedded)
+[![Interactive Portfolio](https://img.shields.io/badge/Portfolio_Case_Study-oktafianbp.github.io-047857)](https://oktafianbp.github.io/#work-embedded)
 
 End-to-end embedded sensing and web telemetry stack combining an **ESP32** controller (`DHT22` microclimate + `HC-SR04` ultrasonic depth gauge + `<= 20 cm` hardware low-water safety interlock) with a session-authenticated **PHP / MySQL** dashboard hardened with parameterized prepared statements, XSS output escaping, and environment-injected DB configuration.
 
@@ -24,3 +30,21 @@ End-to-end embedded sensing and web telemetry stack combining an **ESP32** contr
 ## Author & Portfolio
 
 * **Oktafian Bayu Prakosa, S.T.** ([Live Portfolio](https://oktafianbp.github.io/#work-embedded) · [LinkedIn](https://www.linkedin.com/in/oktafianbp/))
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+  ESP["ESP32 + HC-SR04 + DHT22"] -->|"<= 20cm Alert"| CUT["Local Low-Water Indicator"]
+  ESP -->|"HTTPS POST"| API["post_data.php (Prepared SQLi Safe)"]
+  API --> DB["MySQL Dashboard (Session + XSS Escaped)"]
+```
+
+## Governance, Decisions & Dual-Forge Mirror
+
+* **Architecture Decision Record:** [ADR 0001](docs/adr/0001-architecture.md)
+* **Security & Changelog:** [SECURITY.md](SECURITY.md) | [CHANGELOG.md](CHANGELOG.md)
+* **GitLab Dual-Forge Profile:** [gitlab.com/oktafianbp](https://gitlab.com/oktafianbp) (automated push sync via `.github/workflows/mirror-gitlab.yml`)
+
