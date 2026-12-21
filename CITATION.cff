@@ -1,11 +1,13 @@
 cff-version: 1.2.0
 title: "ESP32 Hydroponic Climate & Ultrasonic Reservoir Telemetry"
-message: "If you reference this engineering architecture or verification suite, please cite it as below."
+message: "If you reference this engineering architecture or verification suite, please cite this metadata."
 type: software
 authors:
   - family-names: "Prakosa"
     given-names: "Oktafian Bayu"
     email: "ooktafian77@gmail.com"
 repository-code: "https://github.com/oktafianbp/esp32-hydroponic-reservoir-telemetry"
-date-released: "2026-12-06"
+url: "https://oktafianbp.github.io/projects/hydroponic-telemetry/"
+date-released: "2026-12-21"
 license: "MIT"
+abstract: "ESP32 greenhouse telemetry and non-contact HC-SR04 ultrasonic reservoir interlock (>= 20.0 cm refill alert) paired with an OWASP Top 10:2025 hardened PHP/MySQL operator dashboard using prepared statements and XSS escaping."

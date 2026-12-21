@@ -31,14 +31,14 @@ $result = $stmt->get_result();
     <title>Hydroponic Telemetry Dashboard</title>
     <meta http-equiv="refresh" content="2">
     <style>
-        body { font-family: Arial, sans-serif; margin: 36px; background-color: #FAF8F5; color: #18181B; }
+        body { font-family: Arial, sans-serif; margin: 36px; background-color: #F7F7F4; color: #111315; }
         table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; text-align: left; background: #FFFFFF; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #D4D4D8; }
-        th { background-color: #18181B; color: #FFFFFF; }
-        tr:nth-of-type(even) { background-color: #F3EFE6; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #D4D8DC; }
+        th { background-color: #111315; color: #FFFFFF; }
+        tr:nth-of-type(even) { background-color: #ECF6F2; }
         .container { max-width: 960px; margin: 0 auto; }
         .logout { text-align: right; margin-bottom: 16px; }
-        .logout a { text-decoration: none; color: #9A3412; font-weight: bold; }
+        .logout a { text-decoration: none; color: #0B5D4E; font-weight: bold; }
     </style>
 </head>
 <body>
