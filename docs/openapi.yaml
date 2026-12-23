@@ -2,14 +2,24 @@ openapi: 3.1.0
 info:
   title: ESP32 Hydroponic Telemetry API
   version: 1.0.0
-  description: Prepared-SQL PHP/MySQL telemetry ingestion and dashboard query endpoints with 20 cm low-water safety interlock.
+  description: Prepared-SQL PHP/MySQL telemetry ingestion and dashboard query endpoints with 20.0 cm low-water safety interlock. Matches docs/schema.sql and post_data.php field identifiers.
 paths:
   /login.php:
     post:
       summary: Authenticate dashboard operator session
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
       responses:
         "302":
-          description: Session cookie issued and redirected to dashboard
+          description: Session cookie issued and redirected to view_data.php
   /post_data.php:
     post:
       summary: Ingest ESP32 ultrasonic distance and DHT22 temperature/humidity readings
@@ -19,18 +29,23 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [api_key, distance_cm, temperature_c, humidity_pct]
+              required: [temperature, humidity, distance]
               properties:
-                api_key: { type: string }
-                distance_cm: { type: number, minimum: 2, maximum: 400 }
-                temperature_c: { type: number }
-                humidity_pct: { type: number, minimum: 0, maximum: 100 }
+                temperature: { type: number, description: "DHT22 temperature in deg C" }
+                humidity: { type: number, minimum: 0, maximum: 100, description: "DHT22 relative humidity in %" }
+                distance: { type: number, minimum: 2, maximum: 400, description: "HC-SR04 surface distance in cm (>= 20.0 triggers KURANG alert)" }
       responses:
         "200":
-          description: Reading persisted with prepared MySQLi statement
+          description: Reading persisted into sensor_data.data via prepared MySQLi statement
+        "405":
+          description: Non-POST request rejected
+        "422":
+          description: Invalid float sensor payload
   /view_data.php:
     get:
-      summary: Render XSS-escaped telemetry table for authenticated session
+      summary: Render XSS-escaped telemetry table for authenticated session (latest 100 rows)
       responses:
         "200":
           description: HTML telemetry overview
+        "302":
+          description: Unauthenticated redirect to login.php
