@@ -10,4 +10,4 @@ repository-code: "https://github.com/oktafianbp/esp32-hydroponic-reservoir-telem
 url: "https://oktafianbp.github.io/projects/hydroponic-telemetry/"
 date-released: "2026-12-21"
 license: "MIT"
-abstract: "ESP32 greenhouse telemetry and non-contact HC-SR04 ultrasonic reservoir interlock (>= 20.0 cm refill alert) paired with an OWASP Top 10:2025 hardened PHP/MySQL operator dashboard using prepared statements and XSS escaping."
+abstract: "ESP32 greenhouse telemetry and non-contact HC-SR04 ultrasonic reservoir interlock (>= 20.0 cm refill alert) paired with an OWASP Top 10 hardened PHP/MySQL operator dashboard using prepared statements and XSS escaping."
